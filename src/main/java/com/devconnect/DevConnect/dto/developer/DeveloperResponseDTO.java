@@ -45,7 +45,7 @@ public class DeveloperResponseDTO {
             response.skills = List.of();
         }
 
-        response.activeProjectCount = developer.getActiveProjectCount();
+        response.activeProjectCount = developer.getProjectsOwned() == null ? 0 : developer.getProjectsOwned().size();
 
         response.createdAt = developer.getCreatedAt();
         response.updatedAt = developer.getUpdatedAt();

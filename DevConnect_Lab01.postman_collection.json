@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01",
+    "description": "Developer and Project API verification. Run requests in order; create requests save generated IDs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "developerId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "unknownId", "value": "999999999" }
+  ],
+  "item": [
+    {"name":"Developer - create","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex-{{$timestamp}}@example.com\",\n  \"phoneNumber\": \"+9198{{$timestamp}}\",\n  \"bio\": \"Backend developer\",\n  \"yearsOfExperience\": 3.5,\n  \"githubUrl\": \"https://github.com/alex\",\n  \"linkedInUrl\": null,\n  \"skills\": [\"Java\", \"Spring Boot\"]\n}"},"url":"{{baseUrl}}/api/v1/developers"},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) { pm.collectionVariables.set('developerId', pm.response.json().id); }","pm.test('created with 201', function () { pm.response.to.have.status(201); });"]}}]},
+    {"name":"Developer - list all","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers"}},
+    {"name":"Developer - get by ID","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+    {"name":"Developer - full PUT","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Alex Morgan Updated\",\n  \"email\": \"alex-updated-{{$timestamp}}@example.com\",\n  \"phoneNumber\": \"+919876543211\",\n  \"bio\": \"Updated backend developer\",\n  \"yearsOfExperience\": 4,\n  \"githubUrl\": \"https://github.com/alex\",\n  \"linkedInUrl\": null,\n  \"skills\": [\"Java\", \"Spring Boot\"]\n}"},"url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+    {"name":"Developer - PATCH name only","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Alex Morgan Patched\"\n}"},"url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+    {"name":"Developer - PATCH explicit null clears URL","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"githubUrl\": null\n}"},"url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+    {"name":"Developer - PATCH invalid null required field (expect 400)","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"email\": null\n}"},"url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+    {"name":"Developer - skill match","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers/search?skill=Java"}},
+    {"name":"Developer - skill no match","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers/search?skill=NoSuchSkill"}},
+    {"name":"Developer - unknown ID (expect 404)","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers/{{unknownId}}"}},
+    {"name":"Project - create","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectTitle\": \"DevConnect API\",\n  \"description\": \"Developer collaboration platform\",\n  \"developerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/alex/devconnect\",\n  \"techStack\": [\"Java\", \"Spring Boot\"]\n}"},"url":"{{baseUrl}}/api/v1/projects"},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) { pm.collectionVariables.set('projectId', pm.response.json().id); }","pm.test('created with 201', function () { pm.response.to.have.status(201); });"]}}]},
+    {"name":"Project - list all","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects"}},
+    {"name":"Project - get by ID","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+    {"name":"Project - full PUT","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectTitle\": \"DevConnect API Updated\",\n  \"description\": \"Updated collaboration platform\",\n  \"developerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/alex/devconnect\",\n  \"techStack\": [\"Java\", \"PostgreSQL\"]\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+    {"name":"Project - PATCH title only","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectTitle\": \"DevConnect API Patched\"\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+    {"name":"Project - PATCH explicit null clears URL","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"githubUrl\": null\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+    {"name":"Project - PATCH null owner (expect 400)","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"developerId\": null\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+    {"name":"Project - PATCH unknown owner (expect 404)","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"developerId\": {{unknownId}}\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+    {"name":"Project - invalid owner on create (expect 404)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectTitle\": \"Invalid owner test\",\n  \"description\": \"Should fail\",\n  \"developerId\": {{unknownId}},\n  \"techStack\": []\n}"},"url":"{{baseUrl}}/api/v1/projects"}},
+    {"name":"Project - skill match","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/search?skill=Java"}},
+    {"name":"Project - skill no match","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/search?skill=NoSuchSkill"}},
+    {"name":"Project - by developer","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/developers/{{developerId}}"}},
+    {"name":"Project - by unknown developer (expect 404)","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/developers/{{unknownId}}"}},
+    {"name":"Project - unknown ID (expect 404)","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/{{unknownId}}"}}
+  ]
+}
